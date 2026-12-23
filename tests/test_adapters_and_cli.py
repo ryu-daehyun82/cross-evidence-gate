@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,8 +16,9 @@ from cross_evidence_gate.cli import main
 from cross_evidence_gate.eval_suite import evaluate_jsonl, evaluate_ood_synthetic
 
 
-L1_SRC = Path("/Users/dany/IdeaProjects/llm-safety-guard/src")
-L3_ROOT = Path("/Users/dany/IdeaProjects/chu-metacog-engine")
+_WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+L1_SRC = Path(os.environ.get("LLM_SAFETY_GUARD_SRC", _WORKSPACE_ROOT / "llm-safety-guard" / "src"))
+L3_ROOT = Path(os.environ.get("CHU_METACOG_ROOT", _WORKSPACE_ROOT / "chu-metacog-engine"))
 requires_l1 = pytest.mark.skipif(not L1_SRC.is_dir(), reason="no local llm-safety-guard")
 requires_l3 = pytest.mark.skipif(not L3_ROOT.is_dir(), reason="no local chu-metacog-engine")
 
