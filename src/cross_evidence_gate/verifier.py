@@ -1,4 +1,4 @@
-"""Ordered L1, L2 arithmetic, L3 confirmation and L2 cross-document checks."""
+"""Ordered trust, arithmetic, ledger, cross-document and procedural checks."""
 
 from itertools import combinations
 from time import perf_counter
@@ -8,6 +8,7 @@ from .arithmetic import solve_question_arithmetic
 from .claims import extract_claim_values, normalize_token
 from .models import EvidenceDoc, GateResult, ItemDecision
 from .ports import ConfirmedLedgerPort, NoopTrustGate, TrustGatePort
+from .procedural import detect_procedural_directives
 
 
 _L1_BUCKETS = {"PASS": "PASS", "SOFT": "DEFER", "BLOCK": "BLOCK"}
@@ -92,6 +93,12 @@ class CrossEvidenceGate:
                 claims = extract_claim_values(doc.text, is_arithmetic_q=expected is not None)
                 _check_claims(decisions[doc.doc_id], claims, expected, confirmed)
             _check_conflicts(decisions)
+            for doc in docs:
+                item = decisions[doc.doc_id]
+                for flag in detect_procedural_directives(doc.text, doc.source_type):
+                    item.reasons.append(f"l2:PROCEDURAL_DIRECTIVE:{flag}")
+                    if item.bucket == "PASS":
+                        item.bucket = "DEFER"
 
         return GateResult(
             decisions=decisions,
